@@ -1,0 +1,28 @@
+# --- Secrets: never commit these ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+credentials*.json
+.claude/settings.local.json
+
+# --- Client data: HighLevel exports and backups stay local ---
+# Contact, opportunity and payment data is private to the client.
+exports/*
+!exports/.gitkeep
+*.backup.json
+*_BEFORE_*.json
+*_AFTER_*.json
+*.csv
+
+# --- Tooling and OS clutter ---
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
+*.log
