@@ -1,17 +1,31 @@
 # 520 – Nightly event results recount
 
-**Pipeline:** P4 – Events attended (HighLevel)
+**Pipelines:** P4 – Contacts by event, and P6 – Event costs and profit (HighLevel)
 **Runs:** every night at about 2:15 am UK time, as a Claude scheduled task in the client's HighLevel cloud environment. It can also be run by hand.
 **Script:** `scripts/events/events_recount.py`
 **Event list:** kept in HighLevel as the custom value "Events recount settings" (Settings > Custom values), so the code needs no changes when an event is added.
 
 ## What it is for
 
-The P4 pipeline lets the owners see what each event they went to was worth. There is one deal per event, and the deal's value is the revenue that event brought in.
+The two pipelines let the owners see what each event they went to was worth.
 
-## What updates automatically
+- **P4 – Contacts by event** has one deal for every contact. The deal name and its Source say which event the person was met at, or how else they came in. The stage is the furthest step they have reached: New contact > Intro call booked > Discovery Session booked > Masterclass booked > Accreditation booked > Accredited > Member. The value is what they have paid through HighLevel. The script sets all of this, so deals in P4 are not moved by hand.
+- **P6 – Event costs and profit** has one deal per event. Its value is the revenue that event brought in.
 
-| On each event deal | Where it comes from |
+## How a P4 contact's stage is worked out
+
+| Stage | Reached when |
+|---|---|
+| Intro call booked | Any calendar booking, an intro-call tag, or "Intro call booked" in P1 |
+| Discovery Session booked | A Discovery calendar booking or payment, or "Session paid" or later in P1 |
+| Masterclass booked | A masterclass or workshop tag or payment |
+| Accreditation booked | A cohort tag (accred-…), an accreditation payment, or "Deposit paid" or later in P2 |
+| Accredited | An accredited tag, or a won deal in P2 |
+| Member | A member tag (and not lapsed), or Joined, Active or Renewed in P3 |
+
+## What updates automatically on each P6 event deal
+
+| Figure | Where it comes from |
 |---|---|
 | Leads collected | Contacts whose "Event where we met" includes the event, plus ticket buyers |
 | Calls booked | Those leads with a booking on any calendar (not cancelled) |
@@ -20,7 +34,7 @@ The P4 pipeline lets the owners see what each event they went to was worth. Ther
 | Total cost, profit | Ticket or stand cost plus travel and other costs, once someone types them in |
 | Stage | Moves from "Attended – following up leads" to "Results counted" once costs are entered |
 
-Contacts are tied to events automatically. Anyone who carries one of an event's tags gets that event added to the contact field "Event where we met". The field can also be set by hand, and the script never removes a value.
+Contacts are tied to events automatically. Contacts not met at an event are labelled by route (personal referral, LinkedIn or social media, Google search, website quiz, booked a call directly, or source not recorded). Named groups, such as a cohort, can be added under "other_sources" in "Events recount settings". Anyone who carries one of an event's tags gets that event added to the contact field "Event where we met". The field can also be set by hand, and the script never removes a value.
 
 ## Rules for counting revenue
 
