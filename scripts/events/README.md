@@ -20,7 +20,7 @@ The two pipelines let the owners see what each event they went to was worth.
 | Discovery Session booked | A Discovery calendar booking or payment, or "Session paid" or later in P1 |
 | Masterclass booked | A masterclass or workshop tag or payment |
 | Accreditation booked | A cohort tag (accred-…), an accreditation payment, or "Deposit paid" or later in P2 |
-| Accredited | An accredited tag, or a won deal in P2 |
+| Accredited | An accredited tag, or a won deal in P2. Workflow 327 adds the tag and wins the P2 deal when the Session Two feedback form is sent or the deal reaches "Part 2 attended". |
 | Member | A member tag (and not lapsed), or Joined, Active or Renewed in P3 |
 
 ## What updates automatically on each P6 event deal
@@ -56,3 +56,13 @@ export GHL_LOCATION_ID=...   # from .env
 python3 scripts/events/events_recount.py --dry-run   # shows what would change
 python3 scripts/events/events_recount.py             # updates HighLevel
 ```
+
+## Related automation
+
+**327 – Accreditation completed – mark Accredited, add tag and notify team** (folder 300 – Accreditation). It has two triggers:
+- the Accreditation Feedback Form is sent for "Session Two";
+- a P2 deal moves to "Part 2 attended".
+
+It adds the tag `accredited`, emails the owners and the programme lead, then finds the contact's P2 deal, moves it to Accredited and marks it Won.
+
+Open deals in P1 and P2 carry a potential value equal to the accreditation price.
