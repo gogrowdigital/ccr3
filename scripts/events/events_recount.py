@@ -49,7 +49,9 @@ DRY = "--dry-run" in sys.argv
 
 CFG = {
     # Pipelines are found by id, so renaming a pipeline in HighLevel doesn't break the run.
-    "people_pipeline": "eCzWFPz5SpCecchfXhD8",        # Contacts by event (retired 3 Dec, kept for history)
+    # None = skip step 2. The old "Contacts by event" pipeline was retired on 3 Dec
+    # and deleted on 10 Dec 2026, so the run no longer keeps one deal per contact.
+    "people_pipeline": None,
     "events_pipeline": "rVHWGgkVRcNaUJKVccvC",        # Event costs and profit (reporting only)
     "discovery_pipeline": "wQ31AVXXR7NwqKr3akQq",     # P1 – CCR3 Intro
     "accreditation_pipeline": "l6GT7Eer5L7ASJXPSAOR", # P2 – Accreditation by cohort
@@ -184,8 +186,9 @@ def main():
     opp_f = {f["name"]: f["id"] for f in fields if f.get("model") == "opportunity" and f["name"].startswith("Event")}
     contact_f = next(f for f in fields if f.get("model") == "contact" and f["name"] == CFG["contact_field"])
     pipelines = {p["id"]: p for p in api("GET", f"/opportunities/pipelines?locationId={LOC}")["pipelines"]}
-    people_p, events_p = pipelines[CFG["people_pipeline"]], pipelines[CFG["events_pipeline"]]
-    people_stage = {s["name"]: s["id"] for s in people_p["stages"]}
+    people_p = pipelines.get(CFG["people_pipeline"]) if CFG["people_pipeline"] else None
+    events_p = pipelines[CFG["events_pipeline"]]
+    people_stage = {s["name"]: s["id"] for s in people_p["stages"]} if people_p else {}
     events_stage = {s["name"]: s["id"] for s in events_p["stages"]}
     stage_name = {s["id"]: s["name"] for p in pipelines.values() for s in p["stages"]}
     pid = {k: pipelines[CFG[k]]["id"] for k in ("discovery_pipeline", "accreditation_pipeline", "membership_pipeline")}
@@ -229,7 +232,7 @@ def main():
     # 2. One P4 deal per contact.
     moved = created = 0
     counts = defaultdict(int)
-    for c in contacts:
+    for c in (contacts if people_p else []):
         tags = set(c.get("tags") or [])
         mine = by_contact[c["id"]]
         stages_in = {(o["pipelineId"], stage_name.get(o["pipelineStageId"])) for o in mine}
@@ -271,8 +274,11 @@ def main():
         else:
             write("POST", "/opportunities/", dict(body, pipelineId=people_p["id"], locationId=LOC, contactId=c["id"]))
             created += 1
-    print(f"P4: {len(contacts)} contacts, {created} deals created, {moved} updated. By stage: "
-          + ", ".join(f"{s} {counts[s]}" for s in STAGES))
+    if not people_p:
+        print("Contacts-by-event pipeline switched off: step 2 skipped.")
+    else:
+        print(f"P4: {len(contacts)} contacts, {created} deals created, {moved} updated. By stage: "
+              + ", ".join(f"{s} {counts[s]}" for s in STAGES))
 
     # 3. One P6 deal per event, with its totals.
     deals = {o["name"]: o for o in opps if o["pipelineId"] == events_p["id"]}
